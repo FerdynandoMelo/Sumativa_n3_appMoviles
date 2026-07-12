@@ -1,0 +1,53 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="dark">
+    <ion-title>Ajustes de Perfil</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="profile-container">
+    <ion-item lines="full" class="custom-item">
+      <ion-label position="stacked">Nombre de Usuario</ion-label>
+      <ion-input type="text" [(ngModel)]="nombreUsuario" placeholder="Tu nombre"></ion-input>
+    </ion-item>
+
+    <ion-item lines="full" class="custom-item">
+      <ion-label position="stacked">Teléfono de Contacto</ion-label>
+      <ion-input type="tel" [(ngModel)]="telefonoUsuario" placeholder="+56 9 XXXX XXXX"></ion-input>
+    </ion-item>
+
+    <ion-item lines="full" class="custom-item">
+      <ion-label position="stacked">Contraseña Actual (4 dígitos)</ion-label>
+      <ion-input 
+        [type]="mostrarPassword ? 'text' : 'password'" 
+        [(ngModel)]="passwordUsuario" 
+        maxlength="4" 
+        placeholder="Ej: 1234">
+      </ion-input>
+      <ion-button slot="end" fill="clear" (click)="toggleMostrarPassword()" class="ion-no-margin" style="margin-top: 12px;">
+        <ion-icon slot="icon-only" [name]="mostrarPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+      </ion-button>
+    </ion-item>
+
+    <ion-item lines="full" class="custom-item">
+      <ion-label position="stacked">Ubicación de Entrega (Visual)</ion-label>
+      <ion-input type="text" [(ngModel)]="direccionEntrega" (ionInput)="actualizarMapa()"></ion-input>
+    </ion-item>
+
+    <div style="width: 100%; height: 200px; border-radius: 12px; overflow: hidden; margin-top: 15px; border: 1px solid #444;">
+      <iframe [src]="mapaUrl" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+    </div>
+
+    <ion-button expand="block" color="success" class="ion-margin-top" (click)="guardarAjustes()">
+      Guardar Cambios
+    </ion-button>
+
+    <ion-button expand="block" color="danger" fill="outline" class="ion-margin-top" (click)="cerrarSesion()">
+      Cerrar Sesión
+    </ion-button>
+
+    <ion-button expand="block" color="medium" fill="solid" class="ion-margin-top" (click)="cerrarSesionYLimpiar()">
+      Cerrar Sesión y Limpiar Registro
+    </ion-button>
+  </div>
+</ion-content>

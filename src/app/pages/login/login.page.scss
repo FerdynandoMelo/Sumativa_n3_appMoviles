@@ -1,0 +1,95 @@
+.login-container {
+  max-width: 450px;
+  margin: 0 auto;
+  padding: 28px;
+  background: var(--ion-item-background, #1e1e1e);
+  border-radius: 20px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  animation: fadeInUp 0.6s ease-out;
+}
+
+h2 {
+  color: var(--ion-text-color, #f8f9fa);
+  font-weight: 700;
+  margin-top: 12px;
+}
+
+p {
+  color: #a0a0a0;
+  font-size: 14px;
+}
+
+ion-item {
+  --padding-start: 14px;
+  --inner-padding-end: 14px;
+  margin-bottom: 18px;
+  --background: #2a2a2c !important; 
+  --color: #ffffff !important;     
+  --border-radius: 12px;
+  
+  ion-icon {
+    color: var(--ion-color-primary);
+    font-size: 22px;
+    margin-right: 10px;
+  }
+
+  ion-input {
+    --color: #ffffff;
+    --placeholder-color: #8a8a8f;
+  }
+}
+
+ion-button {
+  margin-top: 28px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  --background: var(--ion-color-primary);
+  --color: #ffffff;
+  --box-shadow: 0 6px 20px rgba(230, 126, 34, 0.4);
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+ion-input input:-webkit-autofill,
+ion-input input:-webkit-autofill:hover, 
+ion-input input:-webkit-autofill:focus, 
+ion-input input:-webkit-autofill:active,
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-text-fill-color: #ffffff !important;
+  color: #ffffff !important;
+  -webkit-box-shadow: 0 0 0px 1000px #2a2a2c inset !important;
+  box-shadow: 0 0 0px 1000px #2a2a2c inset !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+ion-item.item-has-value,
+ion-item.item-focused,
+ion-item {
+  --highlight-color-valid: var(--ion-color-primary) !important;
+  --highlight-color-focused: var(--ion-color-primary) !important;
+  --highlight-color: var(--ion-color-primary) !important;
+
+  ion-label, 
+  .label-text,
+  .input-label {
+    color: #a0a0a0 !important; 
+  }
+}
+
+ion-input {
+  --highlight-color-focused: var(--ion-color-primary) !important;
+  --highlight-color: var(--ion-color-primary) !important;
+}

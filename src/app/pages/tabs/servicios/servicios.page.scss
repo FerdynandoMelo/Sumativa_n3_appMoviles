@@ -1,0 +1,60 @@
+.custom-tab-container {
+  padding-top: 56px;
+}
+
+.subtitle-orange {
+  color: var(--ion-color-primary);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+}
+
+.main-title {
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 26px;
+  margin-top: 4px;
+}
+
+.order-card {
+  background: #1e1e1e !important;
+  border: 1px solid #2c2c2c;
+  border-radius: 14px;
+  margin: 0 0 16px 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+  &.active-order {
+    border-left: 4px solid var(--ion-color-primary);
+  }
+
+  .order-header-split {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .order-number {
+    color: var(--ion-color-primary);
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  ion-card-title {
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  ion-card-content {
+    color: #a0a0a0;
+    font-size: 13px;
+    padding-top: 8px;
+
+    .delivery-time {
+      color: var(--ion-color-primary);
+      font-weight: 600;
+      margin-top: 8px;
+    }
+  }
+}

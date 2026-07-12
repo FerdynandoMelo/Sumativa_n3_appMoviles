@@ -1,0 +1,25 @@
+.menu-list {
+  background: #121212 !important;
+  padding: 0;
+
+  ion-item {
+    --background: #1e1e1e;
+    --color: #ffffff;
+    --border-color: #2c2c2c;
+    --padding-start: 16px;
+    margin: 4px 0;
+
+    ion-icon {
+      color: var(--ion-color-primary);
+      font-size: 20px;
+    }
+  }
+
+  .logout-menu-item {
+    --background: #261a1a;
+    
+    ion-icon {
+      color: var(--ion-color-danger) !important;
+    }
+  }
+}
