@@ -1,54 +1,16 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
-
-export interface PlatoAPI {
-  id: number;
-  nombre: string;
-  categoria: string;
-  imagen: string;
-}
+import { of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ApiService {
-  
-  private apiUrl = 'https://jsonplaceholder.typicode.com/todos';
-
-  constructor(private http: HttpClient) { }
-
-  obtenerPlatosRecomendados(): Observable<PlatoAPI[]> {
-    const startRandom = Math.floor(Math.random() * 10) + 1;
-    const urlDinamica = `${this.apiUrl}?_start=${startRandom}&_limit=5`;
-
-    return this.http.get<any[]>(urlDinamica).pipe(
-      map(res => res.map((item, index) => {
-        
-        const platosGourmet = [
-          'Platea al Disco de la Casa 🥩',
-          'Pizza de Autor Funghi 🍕',
-          'Pastel de Choclo Tradicional 🌽',
-          'Costillar al Palo Gourmet 🍖',
-          'Asado de Tira al Disco XL 🥩'
-        ];
-
-        const fotosGourmet = [
-          'https://images.unsplash.com/photo-1544025162-d76694265947?w=400&q=80', // Carne/Platea
-          'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400&q=80', // Pizza
-          'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&q=80', // Pastel/Plato Casero
-          'https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?w=400&q=80', // Costillar/Cerdo
-          'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400&q=80'  // Asado Parrilla
-        ];
-
-        return {
-          id: item.id,
-          nombre: platosGourmet[index] || 'Sugerencia del Chef 👨‍🍳',
-          categoria: item.completed ? 'Plato Destacado 🔥' : 'Especialidad de la Casa',
-          imagen: fotosGourmet[index] || 'https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=400&q=80'
-        };
-      }))
-    );
+  obtenerPlatos() {
+    return [
+      { id: 1, nombre: 'Bistec a lo Pobre', precio: 8500, categoria: 'Tradicional', imagen: 'https://images.unsplash.com/photo-1544148103-0773bf10d330?q=80&w=200' },
+      { id: 2, nombre: 'Posta Negra', precio: 9200, categoria: 'Especialidad', imagen: 'https://images.unsplash.com/photo-1600891964599-f61ba0e24092?q=80&w=200' },
+      { id: 3, nombre: 'Cazuela de Vacuno', precio: 7500, categoria: 'Tradicional', imagen: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?q=80&w=200' },
+      { id: 4, nombre: 'Empanadas de Pino', precio: 2500, categoria: 'Tradicional', imagen: 'https://cdn0.recetasgratis.net/es/posts/3/3/0/empanadas_de_pino_chilenas_7033_600_square.jpg' }
+    ];
   }
 }

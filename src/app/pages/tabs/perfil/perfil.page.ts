@@ -1,8 +1,7 @@
-import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
-import { StorageService } from '../../../services/storage.service';
-import { ToastController, NavController } from '@ionic/angular';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { NavController, ToastController } from '@ionic/angular';
+import { DBService } from '../../../services/db.service';
+import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 
 @Component({
   selector: 'app-perfil',
@@ -11,175 +10,74 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
   standalone: false
 })
 export class PerfilPage implements OnInit {
-
   nombreUsuario: string = '';
   telefonoUsuario: string = '';
   passwordUsuario: string = ''; 
+  fotoPerfil: string = '';
   direccionEntrega: string = 'Plaza de Armas, Buin';
-  mapaUrl!: SafeResourceUrl; 
-  dbReady: boolean = false; 
   mostrarPassword: boolean = false;
 
   constructor(
-    private db: StorageService,
-    private router: Router,
+    private db: DBService,
     private navCtrl: NavController,
-    private toastController: ToastController,
-    private sanitizer: DomSanitizer
-  ) { }
+    private toastCtrl: ToastController,
+    private cdr: ChangeDetectorRef 
+  ) {}
 
-  ngOnInit() {
-    this.actualizarMapa();
-    
-    this.db.dbState().subscribe({
-      next: (ready: boolean) => {
-        this.dbReady = ready;
-        if (ready) {
-          this.cargarDatosVisualesInmediatos();
-        }
-      }
-    });
-  }
-
-  async ionViewWillEnter() {
-    this.actualizarMapa();
-    this.cargarDatosVisualesInmediatos();
-    
-    if (this.dbReady) {
-      try {
-        await this.db.obtenerPerfil();
-        this.cargarDatosVisualesInmediatos(); 
-      } catch (e) {
-        console.error("Error controlado en vista", e);
+  async ngOnInit() {
+    const user = localStorage.getItem('user');
+    if (user) {
+      const data = await this.db.obtenerUsuario(user);
+      
+      if (data) {
+        this.nombreUsuario = data.nombre || '';
+        this.telefonoUsuario = data.telefono || '';
+        
+        const pass = data.password || '1234';
+        this.passwordUsuario = pass;
+        
+        this.cdr.detectChanges();
       }
     }
-  }
-
-  cargarDatosVisualesInmediatos() {
-    const usuarioLogueado = localStorage.getItem('current_user_login') || '';
-    const claveLogueada = localStorage.getItem('current_user_pass') || '';
-
-    const localEspejo = localStorage.getItem('cache_perfil_' + usuarioLogueado);
-    let datosUser = this.db.usuarioMemoria;
-    
-    if (!datosUser && localEspejo) {
-      datosUser = JSON.parse(localEspejo);
-      this.db.usuarioMemoria = datosUser;
-    }
-
-    if (datosUser) {
-      this.nombreUsuario = datosUser.nombre_perfil || usuarioLogueado;
-      this.telefonoUsuario = datosUser.telefono || '';
-      this.passwordUsuario = datosUser.password ? datosUser.password.toString().trim() : claveLogueada;
-    } else {
-      this.nombreUsuario = usuarioLogueado;
-      this.passwordUsuario = claveLogueada;
-      this.telefonoUsuario = '';
-    }
-  }
-
-  actualizarMapa() {
-    const param = encodeURIComponent(this.direccionEntrega + ', Buin, Chile');
-    const urlCorrecta = 'https://maps.google.com/maps?q=' + param + '&t=&z=15&ie=UTF8&iwloc=&output=embed';
-    this.mapaUrl = this.sanitizer.bypassSecurityTrustResourceUrl(urlCorrecta);
   }
 
   toggleMostrarPassword() {
     this.mostrarPassword = !this.mostrarPassword;
   }
 
+  async tomarFoto() {
+    try {
+      const image = await Camera.getPhoto({
+        quality: 90,
+        resultType: CameraResultType.DataUrl,
+        source: CameraSource.Camera
+      });
+      this.fotoPerfil = image.dataUrl!;
+      this.cdr.detectChanges();
+    } catch (error) {
+      console.error("Error al tomar foto", error);
+    }
+  }
+
+  abrirMapaNativo() { 
+    window.open('https://www.google.com/maps', '_system'); 
+  }
+
   async guardarAjustes() {
-    const nuevoNombre = this.nombreUsuario ? this.nombreUsuario.trim() : '';
-    const nuevoTelefono = this.telefonoUsuario ? this.telefonoUsuario.trim() : '';
-
-    if (!nuevoNombre) {
-      await this.presentToast('El nombre de perfil no puede estar vacío. ❌', 'danger');
-      return;
-    }
-
-    const numClean = nuevoTelefono.replace(/\s+/g, '');
-    const esSoloDigitos = /^\+?\d+$/.test(numClean);
-
-    if (!nuevoTelefono) {
-      await this.presentToast('Debe ingresar un número de teléfono.', 'danger');
-      return;
-    }
-    
-    if (!esSoloDigitos) {
-      await this.presentToast('El teléfono solo debe contener números.', 'danger');
-      return;
-    }
-
-    const nombreBackup = nuevoNombre;
-    const telefonoBackup = nuevoTelefono;
-    const claveLogueada = localStorage.getItem('current_user_pass') || '';
-    const usuarioLogueado = localStorage.getItem('current_user_login') || '';
-
-    try {
-      await this.db.guardarPerfil(nombreBackup, telefonoBackup);
-
-      const objetoClon = {
-        usuario_login: usuarioLogueado,
-        nombre_perfil: nombreBackup,
-        telefono: telefonoBackup,
-        password: claveLogueada
-      };
-
-      this.db.usuarioMemoria = objetoClon;
-      localStorage.setItem('cache_perfil_' + usuarioLogueado, JSON.stringify(objetoClon));
-
-      this.nombreUsuario = nombreBackup;
-      this.telefonoUsuario = telefonoBackup;
-
-      window.dispatchEvent(new CustomEvent('user:login', { detail: nombreBackup }));
-      await this.presentToast('¡Perfil actualizado con éxito!', 'success');
-
-    } catch (error) {
-      console.error("Error al guardar perfil:", error);
-      await this.presentToast('Error al persistir.', 'danger');
+    const user = localStorage.getItem('user');
+    if (user) {
+      await this.db.guardarUsuario(user, this.passwordUsuario, this.nombreUsuario, this.telefonoUsuario);
+      const toast = await this.toastCtrl.create({ 
+        message: 'Perfil guardado con éxito', 
+        duration: 2000, 
+        color: 'success' 
+      });
+      toast.present();
     }
   }
 
-  async cerrarSesionYLimpiar() {
-    try {
-      await this.db.limpiarRegistrosCompleto();
-      this.db.resetearMemoriaPerfil();
-      
-      window.dispatchEvent(new CustomEvent('user:login', { detail: 'Invitado' }));
-      
-      this.nombreUsuario = '';
-      this.telefonoUsuario = '';
-      this.passwordUsuario = '';
-      
-      await this.presentToast('Registros borrados por completo.', 'medium');
-      this.navCtrl.navigateRoot('/login');
-    } catch (error) {
-      console.error(error);
-    }
-  }
-
-  async cerrarSesion() {
-    localStorage.removeItem('current_user_login');
-    localStorage.removeItem('current_user_pass');
-    
-    this.db.resetearMemoriaPerfil();
-    window.dispatchEvent(new CustomEvent('user:login', { detail: 'Invitado' }));
-    
-    this.nombreUsuario = '';
-    this.telefonoUsuario = '';
-    this.passwordUsuario = '';
-
-    await this.presentToast('Sesión finalizada.', 'warning');
-    this.navCtrl.navigateRoot('/login'); 
-  }
-
-  async presentToast(mensaje: string, color: string) {
-    const toast = await this.toastController.create({
-      message: mensaje,
-      duration: 2000,
-      position: 'bottom',
-      color: color
-    });
-    await toast.present();
+  cerrarSesion() {
+    localStorage.removeItem('user');
+    this.navCtrl.navigateRoot('/login');
   }
 }

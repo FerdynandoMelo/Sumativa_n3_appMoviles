@@ -6,14 +6,7 @@ import { PerfilPageRoutingModule } from './perfil-routing.module';
 import { PerfilPage } from './perfil.page';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    FormsModule,
-    IonicModule,
-    PerfilPageRoutingModule
-  ],
-  declarations: [
-    PerfilPage
-  ]
+  imports: [CommonModule, FormsModule, IonicModule, PerfilPageRoutingModule],
+  declarations: [PerfilPage]
 })
 export class PerfilPageModule {}

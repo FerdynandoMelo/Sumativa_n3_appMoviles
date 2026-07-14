@@ -1,7 +1,7 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, OnInit } from '@angular/core';
+import { NavController, AlertController, ToastController } from '@ionic/angular';
+import { DBService } from './services/db.service';
 import { StorageService } from './services/storage.service';
-import { NavController, ToastController } from '@ionic/angular';
 
 @Component({
   selector: 'app-root',
@@ -9,108 +9,64 @@ import { NavController, ToastController } from '@ionic/angular';
   styleUrls: ['app.component.scss'],
   standalone: false
 })
-export class AppComponent implements OnInit, OnDestroy {
-  
+export class AppComponent implements OnInit {
   nombreUsuarioBarra: string = 'Invitado';
 
   constructor(
-    private db: StorageService,
-    private router: Router,
-    private navCtrl: NavController,      
-    private toastController: ToastController,
-    private cdr: ChangeDetectorRef
+    private db: DBService,
+    private storage: StorageService,
+    private navCtrl: NavController,
+    private alertCtrl: AlertController,
+    private toastCtrl: ToastController
   ) {}
 
   ngOnInit() {
-    this.db.dbState().subscribe((ready: boolean) => {
-      if (ready) {
-        this.cargarNombreDesdeBaseDatos();
-      }
-    });
-
-    this.db.fetchPerfil().subscribe((perfil: any) => {
-      if (perfil && perfil.nombre_perfil) {
-        this.nombreUsuarioBarra = perfil.nombre_perfil;
-      } else if (perfil && perfil.usuario_login) {
-        this.nombreUsuarioBarra = perfil.usuario_login;
-      } else {
-        const usuarioActivo = localStorage.getItem('current_user_login');
-        this.nombreUsuarioBarra = usuarioActivo ? usuarioActivo : 'Invitado';
-      }
-      this.cdr.detectChanges();
-    });
-
-    window.addEventListener('user:login', this.escucharLogin.bind(this));
+    this.actualizarNombre();
   }
 
-  async cargarNombreDesdeBaseDatos() {
-    try {
-      const datosPerfil = await this.db.obtenerPerfil();
-      if (datosPerfil && datosPerfil.nombre_perfil) {
-        this.nombreUsuarioBarra = datosPerfil.nombre_perfil;
-      } else {
-        this.nombreUsuarioBarra = 'Invitado';
-      }
-      this.cdr.detectChanges();
-    } catch (error) {
-      console.error("Error al cargar datos iniciales en la barra:", error);
+  async actualizarNombre() {
+    const user = localStorage.getItem('user');
+    if (user) {
+      const data = await this.db.obtenerUsuario(user);
+      this.nombreUsuarioBarra = data ? data.nombre : user;
+    } else {
+      this.nombreUsuarioBarra = 'Invitado';
     }
   }
 
-  escucharLogin(evento: any) {
-    if (evento && evento.detail) {
-      this.nombreUsuarioBarra = evento.detail;
-      this.cdr.detectChanges();
-    }
-  }
-
-  async cerrarSesion() {
-    localStorage.removeItem('current_user_login');
-    localStorage.removeItem('current_user_pass');
-    
-    this.db.resetearMemoriaPerfil();
+  cerrarSesion() {
+    localStorage.removeItem('user');
     this.nombreUsuarioBarra = 'Invitado';
-    this.cdr.detectChanges();
-
-    const toast = await this.toastController.create({
-      message: 'Sesión finalizada.',
-      duration: 2000,
-      color: 'warning'
-    });
-    await toast.present();
     this.navCtrl.navigateRoot('/login');
   }
 
   async cerrarSesionYLimpiar() {
-    try {
-      await this.db.limpiarRegistrosCompleto();
-      this.nombreUsuarioBarra = 'Invitado';
-      this.cdr.detectChanges();
-      
-      const toast = await this.toastController.create({
-        message: 'Base de datos reseteada por completo.',
-        duration: 2000,
-        color: 'danger'
-      });
-      await toast.present();
-      this.navCtrl.navigateRoot('/login');
-    } catch (error) {
-      console.error("Error al limpiar registros globales:", error);
-    }
-  }
+    const alert = await this.alertCtrl.create({
+      header: 'Confirmar limpieza',
+      message: '¿Estás seguro de que quieres borrar todos tus datos y cerrar sesión?',
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        { 
+          text: 'Borrar todo', 
+          role: 'destructive',
+          handler: async () => {
+            localStorage.clear();
+            await this.storage.clear();
+            
+            const toast = await this.toastCtrl.create({
+              message: 'Sesión y datos eliminados correctamente.',
+              duration: 2000,
+              color: 'danger'
+            });
+            await toast.present();
+            
+            this.nombreUsuarioBarra = 'Invitado';
+            this.navCtrl.navigateRoot('/login');
+          }
+        }
+      ]
+    });
 
-  async menuCerrarSesion() {
-    try {
-      await this.db.limpiarRegistrosCompleto();
-      this.nombreUsuarioBarra = 'Invitado';
-      this.cdr.detectChanges();
-      this.router.navigate(['/login']);
-    } catch (error) {
-      console.error('Error al desloguear desde el menú lateral:', error);
-    }
-  }
-
-  ngOnDestroy() {
-    window.removeEventListener('user:login', this.escucharLogin);
+    await alert.present();
   }
 }
