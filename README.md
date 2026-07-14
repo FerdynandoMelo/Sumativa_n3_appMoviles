@@ -1,7 +1,3 @@
-Este es un archivo `README.md` profesional, estructurado para impresionar a tus profesores en Duoc UC y para que cualquier desarrollador (o tú mismo en el futuro) entienda el proyecto a la primera.
-
-Copia y pega este contenido en un archivo nuevo llamado `README.md` en la raíz de tu proyecto:
-
 ```markdown
 # ComoEnCasa 2.0 🏠🍴
 
