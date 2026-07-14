@@ -1,4 +1,4 @@
-package io.ionic.starter;
+package cl.ferdynando.comoencasa;
 
 import com.getcapacitor.BridgeActivity;
 

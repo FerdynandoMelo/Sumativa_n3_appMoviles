@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">ComoEnCasa2</string>
     <string name="title_activity_main">ComoEnCasa2</string>
-    <string name="package_name">io.ionic.starter</string>
-    <string name="custom_url_scheme">io.ionic.starter</string>
+    <string name="package_name">cl.ferdynando.comoencasa</string>
+    <string name="custom_url_scheme">cl.ferdynando.comoencasa</string>
 </resources>
